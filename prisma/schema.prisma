@@ -1,0 +1,221 @@
+// Esquema central de la plataforma de ligas.
+// Todos los módulos (administrador, árbitros y página pública) usan esta misma base de datos.
+// Para cambiar a PostgreSQL basta con cambiar provider = "postgresql" y DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Usuarios ----------
+// role: ADMIN | REFEREE   (el público no necesita cuenta)
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  username     String   @unique
+  passwordHash String
+  role         String   @default("REFEREE")
+  phone        String?
+  email        String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  refereedMatches  Match[]    @relation("MatchReferee")
+  reportedMatches  Match[]    @relation("MatchReporter")
+  validatedMatches Match[]    @relation("MatchValidator")
+  auditLogs        AuditLog[]
+}
+
+// ---------- Liga y deporte ----------
+// sport: clave del deporte definida en src/lib/sports (basketball, football, volleyball...)
+model League {
+  id           String   @id @default(cuid())
+  name         String
+  shortName    String
+  sport        String   @default("basketball")
+  logo         String?
+  primaryColor String   @default("#ff6b00")
+  description  String?
+  createdAt    DateTime @default(now())
+
+  seasons    Season[]
+  teams      Team[]
+  venues     Venue[]
+  categories Category[]
+}
+
+// Fuerzas / niveles / categorías (Femenil, Veteranos, Primera Fuerza...).
+// Cada fuerza tiene su propia tabla de posiciones. Un equipo puede jugar en varias.
+model Category {
+  id       String @id @default(cuid())
+  leagueId String
+  name     String
+  order    Int    @default(0)
+
+  league  League       @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  entries SeasonTeam[]
+  matches Match[]
+}
+
+// Cada temporada guarda su propio sistema de puntos (copiado del deporte al crearla).
+model Season {
+  id                String    @id @default(cuid())
+  leagueId          String
+  name              String
+  startDate         DateTime?
+  endDate           DateTime?
+  isCurrent         Boolean   @default(false)
+  pointsWin         Int       @default(2)
+  pointsDraw        Int       @default(1)
+  pointsLoss        Int       @default(1)
+  pointsForfeitLoss Int       @default(0)
+  forfeitScore      Int       @default(20)
+  createdAt         DateTime  @default(now())
+
+  league  League       @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  rounds  Round[]
+  matches Match[]
+  teams   SeasonTeam[]
+}
+
+// Jornada / número de fecha
+model Round {
+  id       String    @id @default(cuid())
+  seasonId String
+  number   Int
+  name     String?
+  date     DateTime?
+
+  season  Season  @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  matches Match[]
+
+  @@unique([seasonId, number])
+}
+
+// ---------- Equipos y jugadores ----------
+model Team {
+  id         String   @id @default(cuid())
+  leagueId   String
+  name       String
+  shortName  String?
+  logo       String?
+  color      String   @default("#ff6b00")
+  coachName  String?
+  contactName  String?
+  contactPhone String?
+  contactEmail String?
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  league      League       @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  players     Player[]
+  seasons     SeasonTeam[]
+  homeMatches Match[]      @relation("HomeTeam")
+  awayMatches Match[]      @relation("AwayTeam")
+  absences    Match[]      @relation("AbsentTeam")
+}
+
+// Inscripción de un equipo en una fuerza dentro de una temporada
+model SeasonTeam {
+  seasonId   String
+  teamId     String
+  categoryId String
+
+  season   Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  team     Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([seasonId, teamId, categoryId])
+}
+
+model Player {
+  id        String   @id @default(cuid())
+  teamId    String
+  number    Int
+  name      String
+  position  String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Canchas ----------
+model Venue {
+  id       String  @id @default(cuid())
+  leagueId String
+  name     String
+  address  String?
+
+  league  League  @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  matches Match[]
+}
+
+// ---------- Partidos ----------
+// status:       SCHEDULED | IN_PROGRESS | FINISHED | SUSPENDED | CANCELLED | NO_SHOW
+// attendance:   BOTH | HOME_ABSENT | AWAY_ABSENT | NONE   (situación de asistencia)
+// validation:   NONE | PENDING | VALIDATED | REJECTED
+// Sólo los partidos con validation = VALIDATED cuentan para la tabla y se muestran como oficiales.
+model Match {
+  id           String    @id @default(cuid())
+  seasonId     String
+  categoryId   String
+  roundId      String?
+  homeTeamId   String
+  awayTeamId   String
+  scheduledAt  DateTime
+  venueId      String?
+  refereeId    String?
+  status       String    @default("SCHEDULED")
+  attendance   String?
+  absentTeamId String?
+  homeScore    Int?
+  awayScore    Int?
+  played       Boolean   @default(false)
+  notes        String?
+  adminNotes   String?
+  validation   String    @default("NONE")
+  reportedById String?
+  reportedAt   DateTime?
+  validatedById String?
+  validatedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  season      Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  round       Round?  @relation(fields: [roundId], references: [id], onDelete: SetNull)
+  homeTeam    Team    @relation("HomeTeam", fields: [homeTeamId], references: [id], onDelete: Cascade)
+  awayTeam    Team    @relation("AwayTeam", fields: [awayTeamId], references: [id], onDelete: Cascade)
+  absentTeam  Team?   @relation("AbsentTeam", fields: [absentTeamId], references: [id], onDelete: SetNull)
+  venue       Venue?  @relation(fields: [venueId], references: [id], onDelete: SetNull)
+  referee     User?   @relation("MatchReferee", fields: [refereeId], references: [id], onDelete: SetNull)
+  reportedBy  User?   @relation("MatchReporter", fields: [reportedById], references: [id], onDelete: SetNull)
+  validatedBy User?   @relation("MatchValidator", fields: [validatedById], references: [id], onDelete: SetNull)
+
+  @@index([seasonId, categoryId, scheduledAt])
+  @@index([refereeId])
+}
+
+// ---------- Historial de cambios ----------
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  summary   String
+  details   String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
