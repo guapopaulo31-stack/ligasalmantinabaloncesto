@@ -35,7 +35,6 @@ export function PublicNav({ links }: { links: { href: string; label: string; exa
       <button className="menu-toggle" aria-label="Abrir menú" aria-expanded={open} onClick={() => setOpen(!open)}>☰</button>
       <nav className={`pub-nav ${open ? "open" : ""}`} onClick={() => setOpen(false)}>
         {links.map((l) => <NavLink key={l.href} href={l.href} exact={l.exact}>{l.label}</NavLink>)}
-        <Link href="/login" className="login">Acceso</Link>
       </nav>
     </>
   );
