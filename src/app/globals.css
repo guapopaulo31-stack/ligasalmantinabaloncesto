@@ -310,3 +310,56 @@ details.diff pre { background: #f6f6f8; padding: 10px; border-radius: 8px; overf
 .cat-tabs a { white-space: nowrap; }
 .mark.has-logo, .hero-logo.has-logo { background: #fff !important; padding: 2px; }
 .mark.has-logo img, .hero-logo.has-logo img { object-fit: contain !important; }
+
+/* ===== Próximos partidos por cancha ===== */
+.courts { display: grid; gap: 16px; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); align-items: start; }
+.court-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--ink); color: #fff; }
+.court-head h3 { margin: 0; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.court-head .muted { color: #a9a9b3; }
+.court-num { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-family: var(--font-display); font-size: 1.25rem; }
+.court-num.sm { width: 24px; height: 24px; border-radius: 7px; font-size: 0.9rem; }
+.court-list { list-style: none; margin: 0; padding: 0; }
+.court-list li + li .court-game { border-top: 1px solid var(--line); }
+.court-day { padding: 8px 16px; background: #f6f6f8; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border-top: 1px solid var(--line); }
+.court-list li:first-child .court-day { border-top: 0; }
+.court-game { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 12px 16px; align-items: center; transition: background 0.15s; }
+.court-game:hover { background: #fafafb; }
+.cg-time { display: grid; gap: 4px; justify-items: start; }
+.cg-time b { font-family: var(--font-display); font-size: 1.35rem; line-height: 1; letter-spacing: 0.02em; }
+.cg-time .badge { font-size: 0.6rem; padding: 2px 6px; }
+.cg-body { display: grid; gap: 5px; min-width: 0; }
+.cg-cat { justify-self: start; color: #fff; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 8px; border-radius: 999px; }
+.cg-team { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; font-size: 0.95rem; }
+.cg-team span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.court-tabs { display: none; }
+@media (max-width: 760px) {
+  .court-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; padding-bottom: 2px; -webkit-overflow-scrolling: touch; position: sticky; top: 67px; z-index: 5; background: var(--bg); padding-top: 6px; }
+  .court-tabs button { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; text-align: left; line-height: 1.2; border-radius: 12px; border: 1px solid var(--line); background: #fff; font: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer; color: var(--text); }
+  .court-tabs button .lbl { min-width: 0; font-size: 0.82rem; display: grid; }
+  .court-tabs button .cnt { font-size: 0.7rem; font-weight: 500; color: var(--muted); }
+  .court-tabs button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .court-tabs button.active .cnt { color: #c9c9d1; }
+  .courts { grid-template-columns: minmax(0, 1fr); }
+  .courts[data-active="0"] > :not(:nth-child(1)),
+  .courts[data-active="1"] > :not(:nth-child(2)),
+  .courts[data-active="2"] > :not(:nth-child(3)),
+  .courts[data-active="3"] > :not(:nth-child(4)) { display: none; }
+  .court-head { padding: 12px 14px; }
+  .court-game { padding: 12px 14px; grid-template-columns: 58px minmax(0, 1fr); }
+}
+@media (min-width: 761px) and (max-width: 960px) { .courts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ===== Inicio más compacto en celular ===== */
+.teams-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+.teams-strip a { flex: none; width: 96px; display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 0.78rem; font-weight: 600; scroll-snap-align: start; }
+.teams-strip a span:last-child { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) {
+  .hero { padding: 24px 0 28px; }
+  .hero .hero-logo { width: 64px; height: 64px; border-radius: 14px; }
+  .hero p { display: none; }
+  .hero-stats { display: grid; grid-template-columns: repeat(4, auto); gap: 14px; margin-top: 12px; }
+  .hero-stats div { font-size: 1.4rem; }
+  .hero-stats span { font-size: 0.6rem; letter-spacing: 0.04em; }
+  .hero h1 { font-size: 1.8rem; }
+  .section { padding: 22px 0; }
+}

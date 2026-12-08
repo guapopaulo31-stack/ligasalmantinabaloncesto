@@ -15,11 +15,12 @@ export default async function AdminMatches({ searchParams }: { searchParams: Pro
   const league = await getLeague();
   const season = await getSeasonOrCurrent(sp.temporada);
   if (!season) return <div className="card">Primero crea una temporada.</div>;
-  const [seasons, rounds, teams, referees] = await Promise.all([
+  const [seasons, rounds, teams, referees, venues] = await Promise.all([
     prisma.season.findMany({ where: { leagueId: league.id }, orderBy: { createdAt: "desc" } }),
     prisma.round.findMany({ where: { seasonId: season.id }, orderBy: { number: "asc" } }),
     getSeasonTeams(season.id, sp.fuerza),
     prisma.user.findMany({ where: { role: "REFEREE" }, orderBy: { name: "asc" } }),
+    prisma.venue.findMany({ where: { leagueId: league.id }, orderBy: { name: "asc" } }),
   ]);
   const where: Prisma.MatchWhereInput = { seasonId: season.id };
   if (sp.fuerza) where.categoryId = sp.fuerza;
@@ -27,6 +28,7 @@ export default async function AdminMatches({ searchParams }: { searchParams: Pro
   if (sp.equipo) where.OR = [{ homeTeamId: sp.equipo }, { awayTeamId: sp.equipo }];
   if (sp.estado) where.status = sp.estado;
   if (sp.validacion) where.validation = sp.validacion;
+  if (sp.cancha) where.venueId = sp.cancha === "none" ? null : sp.cancha;
   if (sp.arbitro) where.refereeId = sp.arbitro === "none" ? null : sp.arbitro;
   const matches = await prisma.match.findMany({ where, include: matchInclude, orderBy: [{ scheduledAt: "asc" }] });
 
@@ -43,6 +45,7 @@ export default async function AdminMatches({ searchParams }: { searchParams: Pro
         <div className="field"><label>Equipo</label><select name="equipo" defaultValue={sp.equipo ?? ""}><option value="">Todos</option>{teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
         <div className="field"><label>Estado</label><select name="estado" defaultValue={sp.estado ?? ""}><option value="">Todos</option>{Object.entries(STATUS_LABEL).filter(([k]) => k !== "PENDING_REVIEW").map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
         <div className="field"><label>Validación</label><select name="validacion" defaultValue={sp.validacion ?? ""}><option value="">Todas</option>{Object.entries(VALIDATION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+        <div className="field"><label>Cancha</label><select name="cancha" defaultValue={sp.cancha ?? ""}><option value="">Todas</option><option value="none">Sin cancha</option>{venues.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></div>
         <div className="field"><label>Árbitro</label><select name="arbitro" defaultValue={sp.arbitro ?? ""}><option value="">Todos</option><option value="none">Sin asignar</option>{referees.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
         <div className="actions"><button className="btn dark">Filtrar</button><Link className="btn ghost" href={sp.fuerza ? `/admin/partidos?fuerza=${sp.fuerza}` : "/admin/partidos"}>Limpiar</Link></div>
       </form>
