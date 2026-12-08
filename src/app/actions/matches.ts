@@ -162,3 +162,26 @@ export async function unvalidateMatch(id: string) {
   refresh();
   ok(`/admin/partidos/${id}`, "El resultado ya no es oficial y volvió a pendientes de validación.");
 }
+
+/**
+ * Borra de una sola vez todos los partidos de una temporada (opcionalmente sólo de una fuerza),
+ * con sus marcadores. Equipos, fuerzas, jugadores, canchas y cuentas no se tocan.
+ * Pide escribir BORRAR para evitar accidentes.
+ */
+export async function deleteAllMatches(fd: FormData) {
+  const user = await requireAdmin();
+  const seasonId = str(fd, "seasonId");
+  const categoryId = optStr(fd, "categoryId");
+  const back = `/admin/partidos?temporada=${seasonId}${categoryId ? `&fuerza=${categoryId}` : ""}`;
+  if (!seasonId) fail("/admin/partidos", "Selecciona la temporada.");
+  if (str(fd, "confirmText").trim().toUpperCase() !== "BORRAR") fail(back, "Para borrar, escribe la palabra BORRAR en el cuadro.");
+  const season = await prisma.season.findUnique({ where: { id: seasonId } });
+  if (!season) fail("/admin/partidos", "La temporada no existe.");
+  const category = categoryId ? await prisma.category.findUnique({ where: { id: categoryId } }) : null;
+  const where = { seasonId, ...(categoryId ? { categoryId } : {}) };
+  const { count } = await prisma.match.deleteMany({ where });
+  const scope = `${category ? `de ${category.name} ` : ""}en ${season.name}`;
+  await audit({ userId: user.id, action: "DELETE", entity: "Match", summary: `Borró ${count} partidos ${scope}`, details: { seasonId, categoryId, count } });
+  refresh();
+  ok(back, count === 0 ? "No había partidos que borrar." : `Se borraron ${count} partidos ${scope}. Las posiciones quedaron en cero.`);
+}

@@ -9,6 +9,7 @@ import { TeamBadge } from "@/components/TeamBadge";
 import { StatusBadge, ValidationBadge } from "@/components/Badges";
 import { fmtDate, fmtTime } from "@/lib/dates";
 import { STATUS_LABEL, VALIDATION_LABEL } from "@/lib/constants";
+import { DeleteAllMatches } from "./DeleteAllMatches";
 
 export default async function AdminMatches({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const sp = await searchParams;
@@ -31,13 +32,16 @@ export default async function AdminMatches({ searchParams }: { searchParams: Pro
   if (sp.cancha) where.venueId = sp.cancha === "none" ? null : sp.cancha;
   if (sp.arbitro) where.refereeId = sp.arbitro === "none" ? null : sp.arbitro;
   const matches = await prisma.match.findMany({ where, include: matchInclude, orderBy: [{ scheduledAt: "asc" }] });
+  const categories = await getCategories();
+  const bulkWhere: Prisma.MatchWhereInput = { seasonId: season.id, ...(sp.fuerza ? { categoryId: sp.fuerza } : {}) };
+  const bulkTotal = await prisma.match.count({ where: bulkWhere });
 
   return (
     <>
       <PageHeader title="Partidos" subtitle={`${matches.length} partidos · ${season.name}`}
         actions={<><Link className="btn ghost" href="/admin/calendario">Ver calendario</Link><Link className="btn" href={`/admin/partidos/nuevo?temporada=${season.id}${sp.fuerza ? `&fuerza=${sp.fuerza}` : ""}`}>+ Programar partido</Link></>} />
       <Flash params={sp} />
-      <CategoryTabs categories={await getCategories()} current={sp.fuerza} basePath="/admin/partidos" params={sp} allLabel="Todas las fuerzas" />
+      <CategoryTabs categories={categories} current={sp.fuerza} basePath="/admin/partidos" params={sp} allLabel="Todas las fuerzas" />
       <form className="filters card" method="get">
         {sp.fuerza && <input type="hidden" name="fuerza" value={sp.fuerza} />}
         <div className="field"><label>Temporada</label><select name="temporada" defaultValue={season.id}>{seasons.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
@@ -72,6 +76,7 @@ export default async function AdminMatches({ searchParams }: { searchParams: Pro
           </table>
         </div>
       </div>
+      {bulkTotal > 0 && <DeleteAllMatches seasonId={season.id} seasonName={season.name} categoryId={sp.fuerza} categoryName={categories.find((c) => c.id === sp.fuerza)?.name} total={bulkTotal} />}
     </>
   );
 }
