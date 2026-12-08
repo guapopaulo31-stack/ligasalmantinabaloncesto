@@ -363,3 +363,13 @@ details.diff pre { background: #f6f6f8; padding: 10px; border-radius: 8px; overf
   .hero h1 { font-size: 1.8rem; }
   .section { padding: 22px 0; }
 }
+
+/* ===== Estadísticas y acceso al final ===== */
+.season-stats { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 640px) { .season-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .season-stats .value { font-size: 1.8rem; } }
+.access-box { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-bottom: 22px; margin-bottom: 22px; border-bottom: 1px solid #24242b; }
+.access-box b { display: block; color: #fff; font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; font-size: 1rem; }
+.access-box span { font-size: 0.85rem; }
+.access-box .btn.ghost { color: #fff; border-color: #3a3a44; }
+.access-box .btn.ghost:hover { background: #18181d; }
+@media (max-width: 640px) { .access-box .row { width: 100%; } .access-box .btn { flex: 1; } }

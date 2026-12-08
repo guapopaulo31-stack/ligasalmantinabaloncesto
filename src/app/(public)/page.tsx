@@ -46,12 +46,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <div className="kicker">{sport.name} · {season.name}</div>
             <h1>{league.name}</h1>
             {league.description && <p>{league.description}</p>}
-            <div className="hero-stats">
-              <div>{teams.length}<span>Equipos</span></div>
-              <div>{categories.length}<span>Fuerzas</span></div>
-              <div>{playedCount}<span>Partidos jugados</span></div>
-              <div>{upcomingAll.length}<span>Por jugar</span></div>
-            </div>
           </div>
         </div>
       </section>
@@ -93,6 +87,16 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 <span>{t.name}</span>
               </Link>
             ))}
+          </div>
+        </section>
+
+        <section className="section">
+          <div className="section-title"><h2>La temporada en números</h2></div>
+          <div className="season-stats">
+            <div className="card stat-card"><div className="label">Equipos</div><div className="value">{teams.length}</div></div>
+            <div className="card stat-card"><div className="label">Fuerzas</div><div className="value">{categories.length}</div></div>
+            <div className="card stat-card"><div className="label">Partidos jugados</div><div className="value">{playedCount}</div></div>
+            <div className="card stat-card"><div className="label">Por jugar</div><div className="value">{upcomingAll.length}</div></div>
           </div>
         </section>
       </div>

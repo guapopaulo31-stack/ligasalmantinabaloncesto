@@ -27,6 +27,16 @@ export default async function PublicLayout({ children }: { children: React.React
       </header>
       <main>{children}</main>
       <footer className="pub-footer">
+        <div className="container access-box">
+          <div>
+            <b>Acceso para árbitros y administración</b>
+            <span>Registro de resultados y gestión de la liga.</span>
+          </div>
+          <div className="row" style={{ gap: 8 }}>
+            <Link href="/login" className="btn">Entrar como árbitro</Link>
+            <Link href="/login" className="btn ghost">Entrar como administrador</Link>
+          </div>
+        </div>
         <div className="container row between">
           <span>© {new Date().getFullYear()} {league.name}</span>
           <span>Resultados oficiales validados por la administración de la liga.</span>
