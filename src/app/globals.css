@@ -379,3 +379,11 @@ details.diff pre { background: #f6f6f8; padding: 10px; border-radius: 8px; overf
 .access-box .btn.ghost { color: #fff; border-color: #3a3a44; }
 .access-box .btn.ghost:hover { background: #18181d; }
 @media (max-width: 640px) { .access-box .row { width: 100%; } .access-box .btn { flex: 1; } }
+
+/* ===== Botón para mostrar/ocultar filtros ===== */
+.filter-toggle > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; user-select: none; }
+.filter-toggle > summary::-webkit-details-marker { display: none; }
+.filter-toggle > summary .chev { transition: transform 0.15s; }
+.filter-toggle[open] > summary .chev { transform: rotate(180deg); }
+.filter-toggle .filter-count { background: var(--accent); color: #fff; border-radius: 999px; font-size: 0.75rem; min-width: 20px; height: 20px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; }
+.filter-toggle .filter-panel { margin-top: 10px; }
