@@ -117,6 +117,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .alert.error { background: #fdeceb; border-color: #f7c1bc; color: #9b1c12; }
 .alert.info { background: #eef4ff; border-color: #c9dafc; color: #1d3f91; }
 .alert.warn { background: #fff7e6; border-color: #fde0a6; color: #7a4f00; }
+.alert.toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 100; width: min(560px, calc(100vw - 24px)); display: flex; align-items: flex-start; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.18); animation: toast-in 0.2s ease-out; }
+.alert.toast > span { flex: 1; }
+.toast-close { background: none; border: 0; font-size: 1.3rem; line-height: 1; cursor: pointer; color: inherit; opacity: 0.7; padding: 0 2px; }
+.toast-close:hover { opacity: 1; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media print { .alert.toast { display: none; } }
 
 /* ===== Badges ===== */
 .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; background: #ececf0; color: #444; white-space: nowrap; }

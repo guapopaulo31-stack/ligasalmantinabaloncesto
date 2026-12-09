@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Oswald } from "next/font/google";
 import "./globals.css";
+import { Suspense } from "react";
 import { prisma } from "@/lib/db";
+import { KeepScroll } from "@/components/KeepScroll";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald", weight: ["500", "600", "700"], display: "swap" });
@@ -34,7 +36,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   } as React.CSSProperties;
   return (
     <html lang="es" className={`${inter.variable} ${oswald.variable}`} style={style}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Suspense fallback={null}><KeepScroll /></Suspense>
+      </body>
     </html>
   );
 }

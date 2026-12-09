@@ -17,8 +17,8 @@ export function CategoryTabs({ categories, current, basePath, params = {}, allLa
   };
   return (
     <div className="tabs cat-tabs" role="tablist">
-      {allLabel && <Link href={href()} className={!current ? "active" : ""}>{allLabel}</Link>}
-      {categories.map((c) => <Link key={c.id} href={href(c.id)} className={current === c.id ? "active" : ""}>{c.name}</Link>)}
+      {allLabel && <Link href={href()} scroll={false} className={!current ? "active" : ""}>{allLabel}</Link>}
+      {categories.map((c) => <Link key={c.id} href={href(c.id)} scroll={false} className={current === c.id ? "active" : ""}>{c.name}</Link>)}
     </div>
   );
 }
