@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getCategories, getCurrentSeason, getSeasonTeams, matchInclude, toPublic } from "@/lib/league";
 import { CategoryTabs } from "@/components/CategoryTabs";
+import { FilterToggle } from "@/components/FilterToggle";
 import { CategoryBadge } from "@/components/CategoryTabs";
 import { MonthCalendar } from "@/components/Calendar";
 import { fmtDate, fmtTime, monthRange, parseMonth } from "@/lib/dates";
@@ -41,7 +42,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       <div className="page-head"><div className="container"><h1>Calendario de encuentros</h1><p>{season.name}</p></div></div>
       <div className="container section stack">
         <CategoryTabs categories={categories} current={sp.fuerza} basePath="/calendario" params={{ m: sp.m }} allLabel="Todas las fuerzas" />
-        <form className="filters card" method="get">
+        <FilterToggle active={[sp.equipo, sp.jornada].filter(Boolean).length}>
+          <form className="filters card" method="get">
           {sp.fuerza && <input type="hidden" name="fuerza" value={sp.fuerza} />}
           {sp.m && <input type="hidden" name="m" value={sp.m} />}
           <div className="field">
@@ -60,6 +62,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           </div>
           <div className="actions"><button className="btn dark">Filtrar</button><Link href="/calendario" className="btn ghost">Limpiar</Link></div>
         </form>
+        </FilterToggle>
 
         <section>
           <div className="section-title"><h2>Próximos partidos</h2></div>

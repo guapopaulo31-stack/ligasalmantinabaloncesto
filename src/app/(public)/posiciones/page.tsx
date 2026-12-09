@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { getCategories, getLeague, getSeasonOrCurrent, getSportOfLeague, getStandings, pickCategory } from "@/lib/league";
 import { CategoryTabs } from "@/components/CategoryTabs";
+import { FilterToggle } from "@/components/FilterToggle";
 import { StandingsTable } from "@/components/StandingsTable";
 
 export const metadata = { title: "Tabla de posiciones" };
@@ -17,7 +18,8 @@ export default async function StandingsPage({ searchParams }: { searchParams: Pr
       <div className="page-head"><div className="container"><h1>Tabla de posiciones</h1><p>{cat?.name} · {season?.name} · Se actualiza automáticamente con cada resultado validado.</p></div></div>
       <div className="container section stack">
         <CategoryTabs categories={categories} current={cat?.id} basePath="/posiciones" params={{ temporada: sp.temporada }} />
-        <form className="filters card" method="get">
+        <FilterToggle active={sp.temporada && sp.temporada !== season?.id ? 1 : 0} label="Cambiar temporada">
+          <form className="filters card" method="get">
           {cat && <input type="hidden" name="fuerza" value={cat.id} />}
           <div className="field">
             <label htmlFor="temporada">Temporada</label>
@@ -27,6 +29,7 @@ export default async function StandingsPage({ searchParams }: { searchParams: Pr
           </div>
           <div className="actions"><button className="btn dark">Ver</button></div>
         </form>
+        </FilterToggle>
         <div className="card flush"><StandingsTable rows={rows} sport={sport} /></div>
         {season && (
           <p className="small muted">

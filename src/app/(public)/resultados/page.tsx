@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getCategories, getSeasonOrCurrent, getSeasonTeams, matchInclude } from "@/lib/league";
 import { CategoryTabs } from "@/components/CategoryTabs";
+import { FilterToggle } from "@/components/FilterToggle";
 import { MatchCard } from "@/components/MatchCard";
 import { fromLocalInput } from "@/lib/dates";
 
@@ -44,7 +45,8 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
       <div className="page-head"><div className="container"><h1>Resultados</h1><p>{season.name} · Sólo se muestran resultados oficiales.</p></div></div>
       <div className="container section stack">
         <CategoryTabs categories={categories} current={sp.fuerza} basePath="/resultados" params={sp} allLabel="Todas las fuerzas" />
-        <form className="filters card" method="get">
+        <FilterToggle active={[sp.jornada, sp.equipo, sp.desde, sp.hasta, sp.tipo].filter(Boolean).length}>
+          <form className="filters card" method="get">
           {sp.fuerza && <input type="hidden" name="fuerza" value={sp.fuerza} />}
           <div className="field">
             <label htmlFor="jornada">Jornada</label>
@@ -74,6 +76,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
             <Link className="btn ghost" href={sp.fuerza ? `/resultados?fuerza=${sp.fuerza}` : "/resultados"}>Limpiar</Link>
           </div>
         </form>
+        </FilterToggle>
         {matches.length === 0 && <div className="card empty">No hay resultados con esos filtros.</div>}
         {[...groups.entries()].map(([k, list]) => (
           <section key={k}>
