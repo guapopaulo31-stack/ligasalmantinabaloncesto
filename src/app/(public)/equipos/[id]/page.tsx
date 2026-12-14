@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCurrentSeason, getSportOfLeague, getStandings, matchInclude, toPublic } from "@/lib/league";
@@ -70,7 +69,7 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
         </div>
 
         <section>
-          <div className="section-title"><h2>Historial de partidos</h2><Link href={`/resultados?equipo=${team.id}`}>Filtrar en resultados →</Link></div>
+          <div className="section-title"><h2>Historial de partidos</h2></div>
           {history.length === 0 ? <div className="card empty">Aún no hay resultados oficiales.</div> : (
             <div className="grid grid-2">{history.map((m) => <MatchCard key={m.id} m={m} href={`/partido/${m.id}`} />)}</div>
           )}
